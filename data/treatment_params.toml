@@ -1,0 +1,65 @@
+# Assumptions for the simulated add-on treatment. Sources and reasons are in
+# docs/simulator_assumptions.md. The true effect is chosen by us, not estimated from real patients.
+
+seed = 20261228 # fixed before any results were seen
+
+[eligibility]
+min_age = 18
+study_start = 2015-01-01
+last_start = 2024-12-31
+study_end = 2025-12-31
+days_after_metformin = 90
+days_after_first_visit = 365
+
+# Codes as Synthea writes them.
+[source_codes]
+metformin = "860975"            # RxNorm
+type_2_diabetes = "44054006"    # SNOMED
+kidney_disease = "127013003"    # SNOMED, disorder of kidney due to diabetes mellitus
+heart_disease = "414545008"     # SNOMED, ischemic heart disease
+# Synthea's own add-ons (canagliflozin, liraglutide). The OMOP conversion leaves these out.
+replaced_add_ons = ["1373463", "897122"]
+
+[start]
+rate_per_year = 0.25
+
+# Odds of an SGLT2 inhibitor rather than a DPP-4 inhibitor.
+[choice]
+intercept_log_odds = 0.35
+age_45_64 = 0.88
+age_65_74 = 0.73
+age_75_plus = 0.42
+female = 0.85
+kidney_disease = 0.57
+heart_disease = 1.05
+log_odds_per_year = 0.20 # an odds ratio of 1.22
+reference_year = 2019    # no further change after this year
+
+# Weibull time to stopping, in years, with proportional hazards.
+[persistence]
+true_hazard_ratio_sglt2 = 0.70
+shape = 0.8
+baseline_rate = 0.30
+log_hr_kidney_disease = 0.35  # hazard ratio 1.42
+log_hr_heart_disease = 0.20   # 1.22
+log_hr_female = 0.10          # 1.11
+log_hr_per_10_years = 0.10    # 1.11, centered at age 60
+
+[refills]
+days_supply = [30, 90] # equal chance, fixed for each patient
+mean_delay_days = 7    # the average delay varies by patient
+long_gap_chance_per_30_days = 0.01
+long_gap_days = [61, 150]
+
+# RxNorm names, looked up in the Athena vocabulary. Equal chance within a class.
+[products]
+sglt2 = [
+    "canagliflozin 100 MG Oral Tablet",
+    "dapagliflozin 10 MG Oral Tablet",
+    "empagliflozin 10 MG Oral Tablet",
+]
+dpp4 = [
+    "linagliptin 5 MG Oral Tablet",
+    "saxagliptin 5 MG Oral Tablet",
+    "sitagliptin 100 MG Oral Tablet",
+]
