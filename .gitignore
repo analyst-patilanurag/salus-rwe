@@ -13,6 +13,7 @@ data/synthea/
 
 # Private planning notes
 Salus RWE project plan.md
+docs/study_guide.md
 CLAUDE.md
 CLAUDE.local.md
 .claude/settings.local.json
